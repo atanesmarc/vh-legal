@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>VH — Authorization</title>
+<style>
+:root{color-scheme:light dark}
+body{max-width:40rem;margin:3rem auto;padding:0 1.2rem;
+font:16px/1.6 system-ui,-apple-system,Segoe UI,sans-serif}
+h1{font-size:1.4rem}
+code{display:block;background:#8881;padding:1rem;border-radius:8px;
+word-break:break-all;font-size:1.05rem;margin:1rem 0;user-select:all}
+button{font:inherit;padding:.6rem 1.2rem;border-radius:8px;
+border:1px solid #8886;background:#0969da;color:#fff;cursor:pointer}
+.err{color:#c33}
+</style></head><body>
+<h1>VH authorization</h1>
+<div id="out">Reading…</div>
+
+<script>
+// La pagina NO envia el codi enlloc: nomes el mostra perque l'enganxis
+// al terminal. Es estatica; TikTok exigeix HTTPS i rebutja el loopback.
+var q = new URLSearchParams(location.search);
+var code = q.get("code"), state = q.get("state"), err = q.get("error");
+var out = document.getElementById("out");
+
+if (err) {
+  out.innerHTML = '<p class="err">Error: ' + err + '<br>' +
+    (q.get("error_description") || "") + '</p>';
+} else if (code) {
+  out.innerHTML =
+    "<p>Copia aquesta linia i enganxa-la al terminal:</p>" +
+    "<code id=c></code>" +
+    '<button onclick="navigator.clipboard.writeText(' +
+    "document.getElementById('c').textContent).then(function(){" +
+    'this.textContent="Copiat!"}.bind(this))">Copia</button>';
+  document.getElementById("c").textContent = code + "|" + (state || "");
+} else {
+  out.innerHTML = '<p class="err">Sense codi ni error a la URL.</p>';
+}
+</script>
+</body></html>
